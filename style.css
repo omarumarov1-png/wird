@@ -1705,3 +1705,91 @@ body::before {
    UA's disabled-button grey made the Arabic nearly unreadable in night mode */
 .chain-opt, .option, .mutashabih-card, .wb-chip { color: var(--text); }
 .chain-opt:disabled, .option:disabled, .wb-chip:disabled { color: var(--text); opacity: 1; -webkit-text-fill-color: var(--text); }
+
+/* ==========================================================================
+   2026-12 polish: bottom tab bar on phones, direction-aware screen motion,
+   Sunnah passages, daily reminder, Arabic-sized stitching options
+   ========================================================================== */
+
+/* ---- screens slide in from the side they come from ---- */
+@keyframes screenSlideIn { from { opacity: 0; transform: translate(var(--enter-x, 0px), 6px); } to { opacity: 1; transform: none; } }
+.screen-fade-in { animation-name: screenSlideIn; }
+
+/* ---- bottom tab bar (phones) ---- */
+.topnav.bottomnav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 0;
+  padding: 6px max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+  border-radius: 0; overflow: visible;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--gold) 30%, transparent), 0 -12px 30px -22px rgba(40, 28, 6, 0.5);
+  transition: transform 0.32s var(--ease-swift);
+}
+.topnav.bottomnav .nav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 52px; padding: 6px 2px; border-radius: 14px; background: none; box-shadow: none;
+  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.01em; color: var(--text-muted);
+}
+.topnav.bottomnav .nav-btn.active { background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--gold-deep); box-shadow: none; }
+.topnav.bottomnav .nav-btn.active::after { display: none; }
+.topnav.bottomnav .nav-btn:active { transform: scale(0.92); }
+.nav-ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: none; }
+.topnav.bottomnav .nav-ic { display: block; transition: transform 0.35s var(--ease-spring); }
+.topnav.bottomnav .nav-btn.active .nav-ic { transform: translateY(-1px) scale(1.08); stroke-width: 2.1; }
+.nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+body.has-bottomnav .screen { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+body.has-bottomnav.in-session .topnav.bottomnav { transform: translateY(110%); }
+body.has-bottomnav.in-session .screen { padding-bottom: 0; }
+[data-theme="dark"] .topnav.bottomnav .nav-btn.active { color: var(--gold-bright); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .topnav.bottomnav .nav-btn.active { color: var(--gold-bright); } }
+
+/* ---- press feedback everywhere it was missing ---- */
+.surah-row, .sunnah-add, .sunnah-open, .add-toggle, .muraja-row { transition: transform 0.12s var(--ease-swift), box-shadow 0.2s, border-color 0.2s, background-color 0.2s; }
+.surah-row:active, .muraja-row:active { transform: scale(0.985); }
+.sunnah-add:active:not(:disabled), .sunnah-open:active, .add-toggle:active { transform: scale(0.95); }
+.add-toggle.pop { animation: togglePop 0.36s var(--ease-spring); }
+@keyframes togglePop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+/* ---- daily reminder (Today) ---- */
+.reminder-card {
+  position: relative; margin: 18px 0 6px; padding: 18px 20px 16px 22px;
+  background: var(--surface); border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--border));
+  box-shadow: var(--shadow-soft); overflow: hidden;
+}
+.reminder-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--gold-bright), var(--emerald)); }
+.reminder-kicker { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--emerald); margin-bottom: 8px; }
+.reminder-card blockquote { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.08rem; line-height: 1.5; color: var(--text); text-wrap: pretty; }
+.reminder-card figcaption { margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); }
+
+/* ---- Sunnah passages (Library) ---- */
+.sunnah-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.sunnah-card {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 14px 16px; border-radius: var(--radius); background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--border)); box-shadow: var(--shadow-soft);
+}
+.sunnah-card.is-added { border-color: color-mix(in srgb, var(--emerald) 45%, var(--border)); background: color-mix(in srgb, var(--emerald-soft) 55%, var(--surface)); }
+.sunnah-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sunnah-top b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text); }
+.sunnah-where { font-size: 0.74rem; font-variant-numeric: tabular-nums; color: var(--gold); white-space: nowrap; }
+.sunnah-why { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--text); }
+.sunnah-ref { font-size: 0.74rem; color: var(--text-muted); }
+.sunnah-actions { display: flex; gap: 8px; margin-top: 6px; }
+.sunnah-add, .sunnah-open { font-family: var(--font-ui); font-size: 0.82rem; font-weight: 600; border-radius: 99px; padding: 9px 14px; min-height: 40px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.sunnah-add { flex: 1; justify-content: center; border: none; background: var(--emerald); color: #fff; }
+.sunnah-add:disabled { background: transparent; color: var(--emerald); border: 1px solid color-mix(in srgb, var(--emerald) 50%, transparent); cursor: default; }
+.sunnah-add svg { width: 14px; height: 14px; }
+.sunnah-open { border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--border)); background: transparent; color: var(--text); }
+
+/* ---- Verse Stitching: verses at reading size, placed verses numbered + tappable ---- */
+.option.option-ar { text-align: right; font-family: var(--font-arabic); font-size: 1.32rem; line-height: 2; padding: 10px 16px; }
+.seq-placed { cursor: pointer; display: flex; align-items: flex-start; gap: 10px; font-family: var(--font-arabic); font-size: 1.32rem; line-height: 2; }
+.seq-placed:disabled { cursor: default; }
+.seq-n { flex: none; width: 24px; height: 24px; margin-top: 10px; border-radius: 50%; display: grid; place-items: center; font: 700 0.75rem var(--font-ui); background: var(--gold); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-fade-in, .add-toggle.pop { animation: none; }
+  .topnav.bottomnav, .topnav.bottomnav .nav-ic { transition: none; }
+}

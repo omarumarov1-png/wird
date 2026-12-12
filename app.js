@@ -364,6 +364,35 @@
   const MAX_CYCLE_DAYS = 30;
   const INITIAL_CYCLE_DAYS = 3;
 
+  // Passages the Sunnah singles out, each with the hadith that names it.
+  // Only well-known, sahih/hasan narrations with standard collection numbers;
+  // the English is a close paraphrase, the reference is what to check.
+  const SUNNAH_PASSAGES = [
+    { id: "fatiha", surah: 1, from: 1, to: 7, title: "Al-Fātiḥa", why: "The greatest surah in the Qur'an — the seven oft-repeated verses.", ref: "Ṣaḥīḥ al-Bukhārī 4474" },
+    { id: "kursi", surah: 2, from: 255, to: 255, title: "Āyat al-Kursi", why: "Recited before sleep, a guardian from Allah stays with you until morning.", ref: "Ṣaḥīḥ al-Bukhārī 5010" },
+    { id: "baqarah-end", surah: 2, from: 285, to: 286, title: "End of al-Baqara", why: "Whoever recites the last two verses of al-Baqara at night, they suffice him.", ref: "al-Bukhārī 5009 · Muslim 807" },
+    { id: "kahf10", surah: 18, from: 1, to: 10, title: "Al-Kahf 1–10", why: "Whoever memorizes the first ten verses of al-Kahf is protected from the Dajjāl.", ref: "Ṣaḥīḥ Muslim 809" },
+    { id: "sajdah", surah: 32, from: 1, to: 30, title: "As-Sajda", why: "The Prophet ﷺ would not sleep until he had recited Alif-Lām-Mīm Tanzīl and Tabārak.", ref: "Jāmiʿ at-Tirmidhī 2892" },
+    { id: "mulk", surah: 67, from: 1, to: 30, title: "Al-Mulk", why: "A surah of thirty verses that interceded for a man until he was forgiven.", ref: "Abū Dāwūd 1400 · at-Tirmidhī 2891" },
+    { id: "ikhlas", surah: 112, from: 1, to: 4, title: "Al-Ikhlāṣ", why: "It is equal to a third of the Qur'an.", ref: "Ṣaḥīḥ al-Bukhārī 5013" },
+    { id: "muawwidhat", surah: 113, from: 1, to: 5, also: [114, 1, 6], title: "Al-Falaq & An-Nās", why: "Each night the Prophet ﷺ recited al-Ikhlāṣ, al-Falaq and an-Nās into his palms before sleep.", ref: "Ṣaḥīḥ al-Bukhārī 5017" },
+  ];
+  const DAILY_REMINDERS = [
+    { text: "The best of you are those who learn the Qur'an and teach it.", ref: "Ṣaḥīḥ al-Bukhārī 5027" },
+    { text: "The one skilled in the Qur'an is with the noble, righteous scribes; and the one who stumbles through it with difficulty has a double reward.", ref: "al-Bukhārī 4937 · Muslim 798" },
+    { text: "Keep refreshing the Qur'an — it slips away faster than camels from their hobbles.", ref: "al-Bukhārī 5033 · Muslim 791" },
+    { text: "Recite the Qur'an, for on the Day of Resurrection it will come as an intercessor for its companions.", ref: "Ṣaḥīḥ Muslim 804" },
+    { text: "It will be said to the companion of the Qur'an: recite and rise, as you used to recite in the world — your rank is at the last verse you recite.", ref: "Abū Dāwūd 1464 · at-Tirmidhī 2914" },
+    { text: "Whoever reads a letter of the Book of Allah has a good deed, and a good deed is multiplied tenfold.", ref: "Jāmiʿ at-Tirmidhī 2910" },
+    { text: "Allah raises some people by this Book and lowers others by it.", ref: "Ṣaḥīḥ Muslim 817" },
+    { text: "And We have certainly made the Qur'an easy to remember — so is there anyone who will be mindful?", ref: "Qur'an 54:17" },
+    { text: "Indeed, it is We who sent down the Reminder, and indeed, We will be its guardian.", ref: "Qur'an 15:9" },
+    { text: "…and recite the Qur'an with measured recitation.", ref: "Qur'an 73:4" },
+  ];
+  function dailyReminder() {
+    const d = new Date(); const day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    return DAILY_REMINDERS[day % DAILY_REMINDERS.length];
+  }
   const JUZ_AMMA_START = 78; // verified live against api.alquran.cloud: surah 77 last ayah = juz 29, surah 78-114 = juz 30
   const JUZ_AMMA_END = 114;
 
@@ -1191,6 +1220,7 @@
           <div class="stat-box stat-ring">${ringHtml(allCards.length ? (matureCt / allCards.length) * 100 : 0, matureCt, "mature")}<span>of ${allCards.length} verses</span></div>
           <div class="stat-box stat-count">${khatamSvg("stat-khatam")}<b>${allCards.length}</b><span>in memorization</span></div>
         </div>
+        ${(() => { const r = dailyReminder(); return `<figure class="reminder-card"><div class="reminder-kicker">Reminder for today</div><blockquote>${escapeHtml(r.text)}</blockquote><figcaption>${escapeHtml(r.ref)}</figcaption></figure>`; })()}
         ${achievements.completedSurahs.length ? `
           <div class="star-divider">${starSvg()}</div>
           <div class="achievements-section">
@@ -1558,6 +1588,10 @@
           <span class="lib-search-ic">${ICON_SEARCH}</span>
           <input id="libSearch" placeholder="Search by name or number…" autocomplete="off"/>
         </div>
+        <div class="juz-group" id="libSunnahGroup">
+          <div class="juz-heading">Passages the Sunnah singles out</div>
+          <div class="sunnah-grid">${SUNNAH_PASSAGES.map(sunnahCard).join("")}</div>
+        </div>
         <div class="juz-group" id="libAmmaGroup">
           <div class="juz-heading">Juz 'Amma — recommended starting point</div>
           <div class="surah-list">${amma.map(row).join("")}</div>
@@ -1575,7 +1609,47 @@
     document.querySelectorAll(".surah-row").forEach(btn => {
       btn.addEventListener("click", () => renderSurahBrowser(Number(btn.dataset.surah)));
     });
+    wireSunnahCards();
     wireLibrarySearch();
+  }
+
+  function passageRanges(p) { return [[p.surah, p.from, p.to]].concat(p.also ? [p.also] : []); }
+  function passageCounts(p) {
+    let total = 0, added = 0;
+    passageRanges(p).forEach(([s, a, b]) => { for (let i = a; i <= b; i++) { total++; if (cards[cardKey(s, i)]) added++; } });
+    return { total, added };
+  }
+  function sunnahCard(p) {
+    const { total, added } = passageCounts(p);
+    const done = added === total;
+    const where = passageRanges(p).map(([s, a, b]) => `${s}:${a}${b > a ? "–" + b : ""}`).join(" · ");
+    return `<div class="sunnah-card${done ? " is-added" : ""}" data-search="${escapeHtml((p.title + " " + where).toLowerCase())}">
+      <div class="sunnah-top"><b>${escapeHtml(p.title)}</b><span class="sunnah-where">${where}</span></div>
+      <p class="sunnah-why">${escapeHtml(p.why)}</p>
+      <div class="sunnah-ref">${escapeHtml(p.ref)}</div>
+      <div class="sunnah-actions">
+        <button class="sunnah-add" data-pid="${p.id}" ${done ? "disabled" : ""}>${done ? `In your Wird ${ICON_CHECK}` : added ? `Add the other ${total - added}` : `Add ${total} verse${total > 1 ? "s" : ""}`}</button>
+        <button class="sunnah-open" data-surah="${p.surah}">Read</button>
+      </div>
+    </div>`;
+  }
+  function wireSunnahCards() {
+    document.querySelectorAll(".sunnah-open").forEach(b => b.addEventListener("click", () => renderSurahBrowser(Number(b.dataset.surah))));
+    document.querySelectorAll(".sunnah-add").forEach(b => b.addEventListener("click", async () => {
+      const p = SUNNAH_PASSAGES.find(x => x.id === b.dataset.pid);
+      b.disabled = true; b.textContent = "Adding…";
+      try {
+        for (const [s, a, z] of passageRanges(p)) {
+          const data = await ensureSurahLoaded(s);
+          data.ayahs.filter(x => x.numberInSurah >= a && x.numberInSurah <= z).forEach(x => addVerse(s, x.numberInSurah, x));
+        }
+        haptic(12);
+        const card = b.closest(".sunnah-card"); card.outerHTML = sunnahCard(p);
+        wireSunnahCards();
+      } catch (e) {
+        b.disabled = false; b.textContent = "Couldn't load — try again";
+      }
+    }));
   }
 
   function wireLibrarySearch() {
@@ -1583,6 +1657,7 @@
     if (!input) return;
     const rows = Array.from(document.querySelectorAll(".surah-row"));
     const groups = [document.getElementById("libAmmaGroup"), document.getElementById("libRestGroup")];
+    const sunnahGroup = document.getElementById("libSunnahGroup");
     const emptyEl = document.getElementById("libSearchEmpty");
     const emptyQEl = document.getElementById("libSearchEmptyQ");
     input.addEventListener("input", () => {
@@ -1597,6 +1672,11 @@
         const hasVisible = g.querySelector(".surah-row:not(.hidden)");
         g.classList.toggle("hidden", !hasVisible);
       });
+      if (sunnahGroup) {
+        let anySunnah = false;
+        sunnahGroup.querySelectorAll(".sunnah-card").forEach(c => { const m = !q || c.dataset.search.includes(q); c.classList.toggle("hidden", !m); if (m) anySunnah = true; });
+        sunnahGroup.classList.toggle("hidden", !anySunnah);
+      }
       emptyEl.classList.toggle("hidden", anyVisible || !q);
       if (emptyQEl) emptyQEl.textContent = input.value.trim();
     });
@@ -1998,9 +2078,15 @@
     `;
     wireWordTooltips(document.querySelector(".ayah-browser"));
     document.getElementById("backLibBtn").addEventListener("click", renderLibrary);
+    const paintToggle = (btn) => {
+      const added = !!cards[cardKey(surahNum, Number(btn.dataset.ayah))];
+      btn.classList.toggle("added", added);
+      btn.innerHTML = added ? `Added ${ICON_CHECK}` : "Add to Wird";
+    };
     document.getElementById("addAllBtn").addEventListener("click", () => {
       data.ayahs.forEach(a => addVerse(surahNum, a.numberInSurah, a));
-      renderSurahBrowser(surahNum);
+      document.querySelectorAll(".add-toggle").forEach(paintToggle);
+      haptic(12);
     });
     document.querySelectorAll(".add-toggle").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2008,7 +2094,8 @@
         const key = cardKey(surahNum, ayahNum);
         if (cards[key]) { delete cards[key]; saveCards(); }
         else { const a = data.ayahs.find(x => x.numberInSurah === ayahNum); addVerse(surahNum, ayahNum, a); }
-        renderSurahBrowser(surahNum);
+        paintToggle(btn);
+        btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
       });
     });
   }
@@ -3551,7 +3638,7 @@
         <div class="ref-badge">${escapeHtml(refBadge(card))} — ${card.ayah + 2}</div>
         <div class="wb-target" id="seqTarget" dir="rtl" style="flex-direction:column;align-items:stretch"></div>
         <div class="options" id="seqBank">
-          ${shuffledTriple.map((v, i) => `<button class="option" data-i="${i}">${escapeHtml(v.text)}</button>`).join("")}
+          ${shuffledTriple.map((v, i) => `<button class="option option-ar" dir="rtl" data-i="${i}">${escapeHtml(v.text)}</button>`).join("")}
         </div>
         <div id="seqFeedback"></div>
         ${phaseProgressHtml(card)}
@@ -3560,7 +3647,14 @@
 
     const targetEl = document.getElementById("seqTarget");
     function renderTarget() {
-      targetEl.innerHTML = placed.map(v => `<div class="wb-chip in-target" dir="rtl" style="width:100%;text-align:right;white-space:normal">${escapeHtml(v.text)}</div>`).join("");
+      targetEl.innerHTML = placed.map((v, k) => `<button class="wb-chip in-target seq-placed" data-k="${k}" dir="rtl" style="width:100%;text-align:right;white-space:normal" ${answered ? "disabled" : ""}><span class="seq-n">${k + 1}</span>${escapeHtml(v.text)}</button>`).join("");
+      targetEl.querySelectorAll(".seq-placed").forEach(chip => chip.addEventListener("click", () => {
+        if (answered) return;
+        const v = placed.splice(Number(chip.dataset.k), 1)[0];
+        const src = document.querySelector(`#seqBank .option[data-i="${shuffledTriple.indexOf(v)}"]`);
+        if (src) { src.disabled = false; src.style.opacity = ""; }
+        renderTarget();
+      }));
     }
     let answered = false;
     document.querySelectorAll("#seqBank .option").forEach(btn => {
@@ -3572,7 +3666,7 @@
         btn.style.opacity = "0.35";
         renderTarget();
         if (placed.length === 3) {
-          answered = true;
+          answered = true; renderTarget();
           const correct = placed.every((v, i) => v.correctPos === i);
           document.getElementById("seqFeedback").innerHTML = correct
             ? `<div class="feedback-line correct">Correct sequence.</div>`
@@ -4434,8 +4528,11 @@
   // animation restarts even for two taps on the same screen in a row,
   // where the class would otherwise already be present and no-op.
   let screenRenderToken = 0;
+  const SCREEN_ORDER = ["home", "library", "mushaf", "vocab", "progress", "downloads"];
   async function switchScreen(name) {
     const myToken = ++screenRenderToken;
+    const dir = Math.sign(SCREEN_ORDER.indexOf(name) - SCREEN_ORDER.indexOf(activeScreenName));
+    screenEl.style.setProperty("--enter-x", (dir * 14) + "px");
     activeScreenName = name;
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.screen === name));
     let renderPromise;
@@ -4455,6 +4552,7 @@
     // still matches when IT finishes, since nothing increments the token
     // again after it, so it always paints the correct final screen itself.
     if (myToken !== screenRenderToken) return;
+    if (dir !== 0) window.scrollTo({ top: 0 });
     screenEl.classList.remove("screen-fade-in");
     void screenEl.offsetWidth;
     screenEl.classList.add("screen-fade-in");
@@ -4970,8 +5068,47 @@
     return { found, versesInCloud: found ? Object.keys(remote.cards || {}).length : 0 };
   }
 
+  // ---------- navigation chrome ----------
+  // Phones get a bottom tab bar (thumb-reachable, all six tabs visible
+  // instead of a sideways-scrolling strip). The nav element is MOVED out of
+  // the header rather than position:fixed inside it: the header's
+  // backdrop-filter would make it the containing block for a fixed child.
+  const NAV_ICONS = {
+    home: '<path d="M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/>',
+    library: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14z"/><path d="M10 8h4M10 12h4"/>',
+    mushaf: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+    vocab: '<path d="M5 19l5.5-14L16 19"/><path d="M7 14h7"/><path d="M17 8h4M19 6v4"/>',
+    progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    downloads: '<path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 20h14"/>',
+  };
+  function decorateNav() {
+    topnavEl.querySelectorAll(".nav-btn").forEach(btn => {
+      if (btn.querySelector(".nav-ic")) return;
+      const label = btn.textContent.trim();
+      btn.innerHTML = `<svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[btn.dataset.screen] || ""}</svg><span class="nav-label">${label}</span>`;
+    });
+  }
+  function placeNav() {
+    const mobile = window.matchMedia("(max-width: 720px)").matches;
+    const topbar = document.getElementById("topbar");
+    const appEl = document.getElementById("app");
+    if (mobile && topnavEl.parentElement !== appEl) appEl.appendChild(topnavEl);
+    if (!mobile && topnavEl.parentElement !== topbar) topbar.appendChild(topnavEl);
+    topnavEl.classList.toggle("bottomnav", mobile);
+    document.body.classList.toggle("has-bottomnav", mobile);
+  }
+  function watchSessions() {
+    // any focused session (review, sard, listen, vocab drill) has an exit
+    // button; while one is open the bottom bar steps aside
+    const sync = () => document.body.classList.toggle("in-session", !!screenEl.querySelector(".exit-btn"));
+    new MutationObserver(sync).observe(screenEl, { childList: true });
+    sync();
+  }
+
   async function boot() {
     loadAll();
+    decorateNav(); placeNav(); watchSessions();
+    window.matchMedia("(max-width: 720px)").addEventListener("change", placeNav);
     topnavEl.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => switchScreen(btn.dataset.screen));
     });
